@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>N-VALENT - Neuro Integrated System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #F5F7FA; 
+            --brand-primary: #2563EB; 
+            --brand-secondary: #D946EF; 
+            --header-dark: #1E293B; 
+            --accent-yellow: #FACC15;
+            --card-white: #FFFFFF;
+            --text-main: #0F172A;
+            --text-sub: #475569;
+            --success: #22C55E; 
+            --danger: #EF4444; 
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--bg-body); 
+            color: var(--text-main); 
+            margin: 0; 
+            padding-bottom: 30px;
+            font-weight: 400; 
+        }
+
+        .app-container { max-width: 480px; margin: auto; }
+
+        .header {
+            background: linear-gradient(135deg, #0F172A, #2563EB); 
+            color: white; 
+            text-align: center;
+            padding: 40px 20px; 
+            border-bottom-left-radius: 40px; 
+            border-bottom-right-radius: 40px;
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.2);
+        }
+        .header h1 { font-size: 1.8rem; font-weight: 400; margin: 0; letter-spacing: 2px; }
+        .header h1 b { font-weight: 800; letter-spacing: 4px; }
+        .header p { color: var(--accent-yellow); font-weight: 500; font-size: 0.85rem; margin-top: 5px; }
+
+        .card {
+            background: var(--card-white); 
+            border-radius: 28px; 
+            padding: 25px;
+            margin: 20px 15px; 
+            box-shadow: 0 12px 24px rgba(0,0,0,0.06); 
+            border: 1px solid #E2E8F0;
+        }
+
+        .card-badge {
+            display: inline-flex; align-items: center; color: white; padding: 7px 16px;
+            border-radius: 100px; font-weight: 600; font-size: 0.7rem; margin-bottom: 18px;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .badge-purple { background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary)); }
+        .badge-red { background: linear-gradient(135deg, #F87171, var(--danger)); }
+        .badge-dark { background: var(--header-dark); }
+
+        label { 
+            display: block; font-size: 0.75rem; font-weight: 600; 
+            color: var(--text-sub); margin-bottom: 8px; 
+            text-transform: uppercase; margin-top: 15px; 
+        }
+        
+        select, input {
+            width: 100%; background-color: #FFFFFF; border: 2px solid #E2E8F0;
+            color: var(--text-main); padding: 14px; border-radius: 16px;
+            font-size: 0.9rem; font-weight: 400; outline: none; box-sizing: border-box;
+            transition: all 0.2s;
+        }
+        select:focus, input:focus { border-color: var(--brand-primary); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1); }
+
+        .info-box { background: #F8FAFC; padding: 18px; border-radius: 20px; margin-top: 15px; border-left: 5px solid var(--brand-primary); }
+        
+        .score-box { 
+            background: linear-gradient(145deg, #FFFFFF, #F1F5F9); 
+            border-radius: 24px; padding: 25px; text-align: center; 
+            margin: 20px 0; border: 2px solid #E2E8F0;
+        }
+        .score-val { font-size: 3.5rem; font-weight: 800; color: var(--brand-primary); } 
+        .score-label { font-size: 0.75rem; font-weight: 800; color: var(--text-sub); letter-spacing: 1.5px; }
+
+        .btn {
+            border: none; width: calc(100% - 30px); padding: 18px; border-radius: 20px;
+            font-size: 0.95rem; font-weight: 700; text-transform: uppercase; cursor: pointer;
+            margin: 10px 15px; display: flex; align-items: center; justify-content: center; gap: 12px;
+            transition: all 0.2s;
+        }
+        .btn:active { transform: scale(0.96); }
+
+        .btn-save { 
+            background: linear-gradient(135deg, var(--brand-primary), #6366F1); 
+            color: white; 
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3); 
+        }
+        .btn-pdf { background: #0F172A; color: white; margin-top: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+
+        .history-item { 
+            background: #FFFFFF; border-radius: 18px; padding: 15px; margin-bottom: 12px;
+            font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center;
+            border: 2px solid #F1F5F9;
+        }
+        .btn-del-item { color: var(--danger); cursor: pointer; padding: 8px; font-size: 1.1rem; opacity: 0.8; }
+        
+        .footer-tag {
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-sub);
+            margin: 20px 0 40px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        #nihss_container::-webkit-scrollbar { width: 6px; }
+        #nihss_container::-webkit-scrollbar-thumb { background: var(--brand-primary); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h1><b>N-VALENT</b></h1>
+        <p>(Neuro-Assessment & Lifecycle Evaluation Network Tool)</p>
+    </div>
+
+    <div class="card">
+        <div class="card-badge badge-dark"><i class="fas fa-id-card"></i> Identitas Pasien</div>
+        <label>Nama Pasien</label>
+        <input type="text" id="p_name" placeholder="Masukkan nama lengkap">
+        <label>No. Rekam Medis</label>
+        <input type="text" id="p_rm" placeholder="00.00.00">
+    </div>
+
+    <div class="card">
+        <div class="card-badge badge-purple"><i class="fas fa-user-md"></i> Pemantauan GCS</div>
+        <label>Eye (E)</label>
+        <select id="e" onchange="runGCS()">
+            <option value="4">4 - Spontan</option>
+            <option value="3">3 - Terhadap Suara</option>
+            <option value="2">2 - Terhadap Nyeri</option>
+            <option value="1">1 - Tidak Ada</option>
+        </select>
+        <label>Verbal (V)</label>
+        <select id="v" onchange="runGCS()">
+            <option value="5">5 - Orientasi Baik</option>
+            <option value="4">4 - Bingung (Confused)</option>
+            <option value="3">3 - Kata-kata Tidak Tepat</option>
+            <option value="2">2 - Suara Tanpa Arti</option>
+            <option value="1">1 - Tidak Ada</option>
+        </select>
+        <label>Motorik (M)</label>
+        <select id="m" onchange="runGCS()">
+            <option value="6">6 - Mengikuti Perintah</option>
+            <option value="5">5 - Melokalisir Nyeri</option>
+            <option value="4">4 - Menarik Diri (Withdrawal)</option>
+            <option value="3">3 - Fleksi Abnormal (Dekortikasi)</option>
+            <option value="2">2 - Ekstensi Abnormal (Deserebrasi)</option>
+            <option value="1">1 - Tidak Ada</option>
+        </select>
+        <div class="score-box">
+            <div id="gcs_total" class="score-val">15</div>
+            <div class="score-label">TOTAL GCS</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-badge badge-red"><i class="fas fa-brain"></i> Penilaian NIHSS 13-Item</div>
+        <div id="nihss_container" style="max-height: 280px; overflow-y: auto; padding-right: 8px;"></div>
+        <div class="score-box">
+            <div id="nihss_total" class="score-val">0</div>
+            <div class="score-label">TOTAL NIHSS</div>
+        </div>
+        <div class="info-box">
+            <strong id="nihss_status" style="display:block; margin-bottom:8px; color:var(--brand-primary);">0: Normal</strong>
+            <div id="checklist_container"></div>
+        </div>
+    </div>
+
+    <button class="btn btn-save" onclick="saveData()"><i class="fas fa-save"></i> Simpan & Analisis Tren</button>
+
+    <div class="card" id="analysis_section" style="display:none;">
+        <div class="card-badge badge-dark"><i class="fas fa-chart-line"></i> Analisis Grafik & Tren</div>
+        <div style="height: 250px; width: 100%; margin-top:10px;">
+            <canvas id="premiumChart"></canvas>
+        </div>
+        <div class="info-box" style="margin-top:25px; border-left-color: var(--brand-secondary);">
+            <strong style="color:var(--header-dark); font-size:0.85rem;">Analisis Klinis Terintegrasi:</strong>
+            <div id="analysis_desc" style="font-size:0.85rem; margin-top:10px; line-height:1.6; font-weight:700;"></div>
+        </div>
+        <button class="btn btn-pdf" onclick="exportPDF()"><i class="fas fa-file-pdf"></i> Download Laporan Klinis</button>
+    </div>
+
+    <div class="card">
+        <div class="card-badge badge-dark" style="width:100%; justify-content: space-between; box-sizing: border-box;">
+            <span>Riwayat Observasi</span>
+            <span onclick="clearHistory()" style="cursor:pointer; font-size:0.6rem; background:rgba(255,255,255,0.2); padding:4px 10px; border-radius:8px;">HAPUS SEMUA</span>
+        </div>
+        <div id="history_list"></div>
+    </div>
+
+    <div class="footer-tag">
+        By. Pradina Diny Maharani @ 2026 I Safety & Accurate
+    </div>
+</div>
+
+<script>
+    const nihssSchema = [
+        { name: "Tingkat Kesadaran (LOC)", opts: ["0-Sadar penuh", "1-Somnolen", "2-Stupor", "3-Koma"] },
+        { name: "LOC Pertanyaan (Bulan/Umur)", opts: ["0-Benar keduanya", "1-Benar satu", "2-Salah keduanya"] },
+        { name: "LOC Perintah (Mata/Tangan)", opts: ["0-Benar keduanya", "1-Benar satu", "2-Salah keduanya"] },
+        { name: "Gerakan Mata (Best Gaze)", opts: ["0-Normal", "1-Paresis parsial", "2-Deviasi paksa"] },
+        { name: "Medan Penglihatan", opts: ["0-Normal", "1-Hemianopsia parsial", "2-Lengkap", "3-Buta seluruhnya"] },
+        { name: "Paresis Wajah", opts: ["0-Normal", "1-Minor", "2-Parsial", "3-Lengkap"] },
+        { name: "Motorik Lengan (Arm)", opts: ["0-Bebas", "1-Jatuh <10dtk", "2-Lawan gravitasi", "3-Tidak lawan gravitasi", "4-Lumpuh"] },
+        { name: "Motorik Kaki (Leg)", opts: ["0-Bebas", "1-Jatuh <5dtk", "2-Lawan gravitasi", "3-Tidak lawan gravitasi", "4-Lumpuh"] },
+        { name: "Ataksia Anggota Gerak", opts: ["0-Absen", "1-Satu ekstremitas", "2-Dua ekstremitas"] },
+        { name: "Sensori", opts: ["0-Normal", "1-Ringan", "2-Berat"] },
+        { name: "Bahasa (Afasia)", opts: ["0-Normal", "1-Ringan", "2-Berat", "3-Global"] },
+        { name: "Disartria", opts: ["0-Normal", "1-Ringan", "2-Berat"] },
+        { name: "Neglect/Inatensi", opts: ["0-Normal", "1-Parsial", "2-Lengkap"] }
+    ];
+
+    let historyData = [];
+    let chartInstance = null;
+
+    window.onload = () => {
+        const cont = document.getElementById('nihss_container');
+        nihssSchema.forEach((item, idx) => {
+            let options = item.opts.map((o, v) => `<option value="${v}">${o}</option>`).join('');
+            cont.innerHTML += `<label>${idx+1}. ${item.name}</label><select class="n-sel" onchange="runNIHSS()">${options}</select>`;
+        });
+        runNIHSS(); 
+    };
+
+    function runGCS() {
+        const total = parseInt(document.getElementById('e').value) + parseInt(document.getElementById('v').value) + parseInt(document.getElementById('m').value);
+        document.getElementById('gcs_total').innerText = total;
+    }
+
+    function runNIHSS() {
+        let total = 0;
+        document.querySelectorAll('.n-sel').forEach(s => total += parseInt(s.value));
+        document.getElementById('nihss_total').innerText = total;
+        const interpretation = getNIHSSInfo(total);
+        document.getElementById('nihss_status').innerText = interpretation.title;
+        const checklist = document.getElementById('checklist_container');
+        checklist.innerHTML = interpretation.acts.map(a => `<div style="font-size:0.8rem; margin-bottom:5px;"><i class="fas fa-check-circle" style="color:var(--success); margin-right:8px;"></i>${a}</div>`).join('');
+    }
+
+    function getNIHSSInfo(total) {
+        if(total === 0) return { title: "0: Normal", acts: ["Observasi tanda vital berkala"] };
+        if(total <= 4) return { title: "1-4: Stroke Ringan", acts: ["Monitor defisit bicara/motorik", "Evaluasi risiko stroke berulang"] };
+        if(total <= 15) return { title: "5-15: Stroke Sedang", acts: ["Elevasi kepala 30°", "Cek swallowing", "Monitor saturasi oksigen"] };
+        if(total <= 20) return { title: "16-20: Stroke Sedang-Berat", acts: ["Waspada oklusi pembuluh darah", "Kolaborasi trombolisis", "Tirah baring total"] };
+        return { title: "21-42: Stroke Berat", acts: ["Manajemen jalan napas", "Monitor GCS & Pupil", "Persiapan perawatan intensif"] };
+    }
+
+    function saveData() {
+        const name = document.getElementById('p_name').value;
+        const rm = document.getElementById('p_rm').value;
+        if(!name) return alert("Harap isi Nama Pasien dahulu!");
+        const now = new Date();
+        const info = getNIHSSInfo(parseInt(document.getElementById('nihss_total').innerText));
+        historyData.push({
+            id: Date.now(),
+            date: now.toLocaleDateString('id-ID'),
+            time: now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'}),
+            p_name: name, p_rm: rm,
+            gcs: parseInt(document.getElementById('gcs_total').innerText),
+            nihss: parseInt(document.getElementById('nihss_total').innerText),
+            conclusion: info.title, treatment: info.acts
+        });
+        updateUI(); resetFields();
+    }
+
+    function resetFields() {
+        document.getElementById('p_name').value = ""; document.getElementById('p_rm').value = "";
+        document.getElementById('e').value = "4"; document.getElementById('v').value = "5"; document.getElementById('m').value = "6";
+        runGCS(); document.querySelectorAll('.n-sel').forEach(s => s.value = "0"); runNIHSS();
+    }
+
+    function updateUI() {
+        const list = document.getElementById('history_list');
+        list.innerHTML = historyData.map(d => `
+            <div class="history-item">
+                <div style="flex:1">
+                    <b style="color:var(--brand-primary)">${d.time}</b> <span style="font-size:0.7rem; color:var(--text-sub)">(${d.date})</span><br>
+                    <span style="font-weight:700">${d.p_name}</span> | RM: ${d.p_rm}<br>
+                    <span>GCS: <b>${d.gcs}</b> | NIHSS: <b>${d.nihss}</b></span>
+                </div>
+                <i class="fas fa-trash-alt btn-del-item" onclick="deleteItem(${d.id})"></i>
+            </div>
+        `).reverse().join('');
+        
+        document.getElementById('analysis_section').style.display = historyData.length > 0 ? 'block' : 'none';
+        const ctx = document.getElementById('premiumChart').getContext('2d');
+        if(chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: historyData.map(d => d.time),
+                datasets: [
+                    { label: 'NIHSS', data: historyData.map(d => d.nihss), borderColor: '#EF4444', tension: 0.4, borderWidth: 3 },
+                    { label: 'GCS', data: historyData.map(d => d.gcs), borderColor: '#2563EB', tension: 0.4, borderWidth: 3 }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        const desc = document.getElementById('analysis_desc');
+        if(historyData.length > 1) {
+            const diff = historyData[historyData.length-1].nihss - historyData[historyData.length-2].nihss;
+            desc.innerHTML = diff > 0 ? `<span style="color:var(--danger)">🔴 PERBURUKAN (+${diff})</span>` : 
+                             diff < 0 ? `<span style="color:var(--success)">🟢 PERBAIKAN (${diff})</span>` : "⚖️ STABIL";
+        } else { desc.innerText = "Data baseline dicatat."; }
+    }
+
+    function deleteItem(id) { historyData = historyData.filter(i => i.id !== id); updateUI(); }
+    function clearHistory() { if(confirm("Hapus semua?")) { historyData = []; updateUI(); } }
+
+    function exportPDF() {
+        if(historyData.length === 0) return alert("Kosong.");
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        doc.setFontSize(14); doc.text("LAPORAN OBSERVASI KLINIS", 105, 15, {align: 'center'});
+        doc.autoTable({
+            head: [['Jam', 'GCS', 'NIHSS', 'Kesimpulan']],
+            body: historyData.map(d => [d.time, d.gcs, d.nihss, d.conclusion]),
+            startY: 25
+        });
+        doc.save(`Laporan_Neuro_${Date.now()}.pdf`);
+    }
+</script>
+</body>
+</html>
